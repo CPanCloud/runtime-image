@@ -59,6 +59,9 @@ jobs:
           file: ${{ matrix.file }}
           push: true
           tags: ${{ env.REGISTRY }}/${{ env.ORG }}/${{ matrix.repo }}:${{ matrix.tag }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.description=CPanCloud Runtime Image (${{ matrix.repo }}:${{ matrix.tag }})
           cache-from: type=gha,scope=${{ matrix.repo }}-${{ matrix.tag }}
           cache-to: type=gha,mode=max,scope=${{ matrix.repo }}-${{ matrix.tag }}
 
@@ -116,6 +119,9 @@ jobs:
           build-args: |
             VERSION=${{ matrix.version }}
           tags: ${{ env.REGISTRY }}/${{ env.ORG }}/${{ matrix.repo }}:${{ matrix.tag }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.description=CPanCloud Runtime Image (${{ matrix.repo }}:${{ matrix.tag }})
           cache-from: type=gha,scope=${{ matrix.repo }}-${{ matrix.tag }}
           cache-to: type=gha,mode=max,scope=${{ matrix.repo }}-${{ matrix.tag }}
 
@@ -154,5 +160,8 @@ jobs:
           build-args: |
             VERSION=${{ matrix.version }}
           tags: ${{ env.REGISTRY }}/${{ env.ORG }}/${{ matrix.repo }}:${{ matrix.tag }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.description=CPanCloud Runtime Image (${{ matrix.repo }}:${{ matrix.tag }})
           cache-from: type=gha,scope=${{ matrix.repo }}-${{ matrix.tag }}
           cache-to: type=gha,mode=max,scope=${{ matrix.repo }}-${{ matrix.tag }}
