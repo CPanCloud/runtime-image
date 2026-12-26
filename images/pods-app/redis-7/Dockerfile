@@ -6,7 +6,7 @@ LABEL org.opencontainers.image.source="https://github.com/cpancloud/runtime-imag
 
 ENV USER=container HOME=/home/container
 RUN apk add --no-cache bash ca-certificates iproute2 tini tzdata \
-    && adduser -D -h /home/container -u 1000 container
+    && adduser -D -h /home/container container
 
 COPY common/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
