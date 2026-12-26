@@ -1,0 +1,308 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# CPanCloud Universal Smart Runtime Runner
+# Pure software execution engine (zero Git clutter, instant lockfile-cached boots, universal project detection)
+
+BASE_DIR="/home/container"
+cd "$BASE_DIR"
+
+export PORT="${SERVER_PORT:-${PORT:-3000}}"
+export HOST="${HOST:-0.0.0.0}"
+export NODE_ENV="${NODE_ENV:-production}"
+export PYTHONUNBUFFERED=1
+
+# Safely load .env file without arbitrary shell eval
+load_env_file() {
+    local env_file="$1"
+    if [ ! -f "$env_file" ]; then
+        return 0
+    fi
+    while IFS= read -r raw_line || [ -n "$raw_line" ]; do
+        local line="${raw_line%$'\r'}"
+        # Skip blanks and comments
+        [[ -z "$line" || "$line" =~ ^[[:space:]]*# ]] && continue
+        line="${line#export }"
+        if [[ "$line" =~ ^([A-Za-z_][A-Za-z0-9_]*)=(.*)$ ]]; then
+            local key="${BASH_REMATCH[1]}"
+            local val="${BASH_REMATCH[2]}"
+            # Reject dangerous system override keys
+            case "$key" in
+                PATH|HOME|USER|LD_PRELOAD|LD_LIBRARY_PATH|BASH_ENV|ENV|IFS|SERVER_PORT|SERVER_MEMORY|SERVER_IP)
+                    continue
+                    ;;
+            esac
+            # Strip matching surrounding single or double quotes
+            if [[ "$val" =~ ^\"(.*)\"$ ]]; then
+                val="${BASH_REMATCH[1]}"
+            elif [[ "$val" =~ ^\'(.*)\'$ ]]; then
+                val="${BASH_REMATCH[1]}"
+            fi
+            export "$key=$val"
+        fi
+    done < "$env_file"
+}
+
+# Validate and resolve ROOT_DIR strictly inside /home/container
+RAW_ROOT="${ROOT_DIR:-.}"
+RAW_ROOT="${RAW_ROOT#/}"
+if [ -z "$RAW_ROOT" ] || [ "$RAW_ROOT" = "." ]; then
+    WORK_DIR="$BASE_DIR"
+else
+    if [[ "$RAW_ROOT" == *".."* ]]; then
+        echo "[CPanCloud] ERROR: Invalid ROOT_DIR (directory traversal is not allowed)." >&2
+        exit 1
+    fi
+    WORK_DIR="$BASE_DIR/$RAW_ROOT"
+fi
+
+if [ ! -d "$WORK_DIR" ]; then
+    echo "[CPanCloud] Working directory '$WORK_DIR' does not exist yet. Waiting for files to be uploaded or deployed."
+    exit 0
+fi
+
+# Load root .env first, then subdirectory .env if distinct
+load_env_file "$BASE_DIR/.env"
+if [ "$WORK_DIR" != "$BASE_DIR" ]; then
+    load_env_file "$WORK_DIR/.env"
+fi
+
+cd "$WORK_DIR"
+mkdir -p "$WORK_DIR/.cpancloud"
+
+RUNTIME_HINT="${CPANCLOUD_RUNTIME:-auto}"
+INSTALL_SPEC="${INSTALL_CMD:-auto}"
+BUILD_SPEC="${BUILD_CMD:-}"
+START_SPEC="${START_CMD:-auto}"
+
+compute_lock_hash() {
+    local files=()
+    for f in package.json package-lock.json pnpm-lock.yaml yarn.lock bun.lock bun.lockb requirements.txt pyproject.toml uv.lock poetry.lock composer.json composer.lock go.mod go.sum Cargo.toml Cargo.lock Gemfile Gemfile.lock mix.exs mix.lock; do
+        if [ -f "$f" ]; then
+            files+=("$f")
+        fi
+    done
+    if [ "${#files[@]}" -eq 0 ]; then
+        echo "none"
+    else
+        sha256sum "${files[@]}" 2>/dev/null | sha256sum | awk '{print $1}'
+    fi
+}
+
+deps_missing() {
+    if [ -f "package.json" ] && [ ! -d "node_modules" ]; then return 0; fi
+    if { [ -f "requirements.txt" ] || [ -f "pyproject.toml" ]; } && [ ! -d ".venv" ]; then return 0; fi
+    if [ -f "composer.json" ] && [ ! -d "vendor" ]; then return 0; fi
+    return 1
+}
+
+run_auto_install() {
+    if [ -f "package.json" ]; then
+        if [ -f "bun.lockb" ] || [ -f "bun.lock" ] || [ "$RUNTIME_HINT" = "bun" ]; then
+            if command -v bun >/dev/null 2>&1; then
+                echo "[CPanCloud] Installing dependencies with bun..."
+                bun install
+                return 0
+            fi
+        fi
+        if [ -f "pnpm-lock.yaml" ] && command -v pnpm >/dev/null 2>&1; then
+            echo "[CPanCloud] Installing dependencies with pnpm..."
+            pnpm install --frozen-lockfile || pnpm install
+        elif [ -f "yarn.lock" ] && command -v yarn >/dev/null 2>&1; then
+            echo "[CPanCloud] Installing dependencies with yarn..."
+            yarn install --frozen-lockfile || yarn install
+        elif command -v npm >/dev/null 2>&1; then
+            echo "[CPanCloud] Installing dependencies with npm..."
+            if [ -f "package-lock.json" ]; then
+                npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+            else
+                npm install --no-audit --no-fund
+            fi
+        fi
+    elif [ -f "requirements.txt" ] || [ -f "pyproject.toml" ]; then
+        if [ ! -d ".venv" ] && command -v python3 >/dev/null 2>&1; then
+            python3 -m venv .venv
+        fi
+        if [ -f ".venv/bin/activate" ]; then
+            # shellcheck disable=SC1091
+            source .venv/bin/activate
+        fi
+        if [ -f "uv.lock" ] && command -v uv >/dev/null 2>&1; then
+            echo "[CPanCloud] Syncing Python dependencies with uv..."
+            uv sync --frozen || uv sync
+        elif [ -f "poetry.lock" ] && command -v poetry >/dev/null 2>&1; then
+            echo "[CPanCloud] Installing Python dependencies with poetry..."
+            poetry install --no-interaction --no-root
+        elif [ -f "requirements.txt" ]; then
+            echo "[CPanCloud] Installing Python dependencies from requirements.txt..."
+            pip install --no-cache-dir -r requirements.txt
+        elif [ -f "pyproject.toml" ]; then
+            echo "[CPanCloud] Installing Python project..."
+            pip install --no-cache-dir .
+        fi
+    elif [ -f "composer.json" ] && command -v composer >/dev/null 2>&1; then
+        echo "[CPanCloud] Installing PHP dependencies with composer..."
+        composer install --no-interaction --prefer-dist --optimize-autoloader
+    elif [ -f "go.mod" ] && command -v go >/dev/null 2>&1; then
+        echo "[CPanCloud] Downloading Go modules..."
+        go mod download
+    elif [ -f "Gemfile" ] && command -v bundle >/dev/null 2>&1; then
+        echo "[CPanCloud] Installing Ruby gems..."
+        bundle config set --local path 'vendor/bundle'
+        bundle install
+    elif [ -f "mix.exs" ] && command -v mix >/dev/null 2>&1; then
+        echo "[CPanCloud] Fetching Elixir Mix dependencies..."
+        mix deps.get
+    fi
+}
+
+# 1. Smart Install Step (Lockfile Checksum Cached)
+if [ "${INSTALL_SPEC,,}" != "skip" ] && [ "${INSTALL_SPEC,,}" != "none" ]; then
+    CURRENT_HASH="$(compute_lock_hash)"
+    PREV_HASH=""
+    [ -f "$WORK_DIR/.cpancloud/deps.sha256" ] && PREV_HASH="$(cat "$WORK_DIR/.cpancloud/deps.sha256" 2>/dev/null || true)"
+
+    if [ "${INSTALL_SPEC,,}" = "auto" ] || [ -z "$INSTALL_SPEC" ]; then
+        if [ "$CURRENT_HASH" != "none" ] && { [ "$CURRENT_HASH" != "$PREV_HASH" ] || deps_missing; }; then
+            run_auto_install
+            printf '%s' "$CURRENT_HASH" > "$WORK_DIR/.cpancloud/deps.sha256"
+        fi
+    else
+        if [ "$CURRENT_HASH" != "$PREV_HASH" ] || deps_missing || [ ! -f "$WORK_DIR/.cpancloud/deps.sha256" ]; then
+            echo "[CPanCloud] Running custom INSTALL_CMD..."
+            bash -lc "$INSTALL_SPEC"
+            printf '%s' "$CURRENT_HASH" > "$WORK_DIR/.cpancloud/deps.sha256"
+        fi
+    fi
+fi
+
+# Activate Python venv if present
+if [ -f "$WORK_DIR/.venv/bin/activate" ]; then
+    # shellcheck disable=SC1091
+    source "$WORK_DIR/.venv/bin/activate"
+fi
+
+# 2. Optional Build Step
+if [ -n "$BUILD_SPEC" ]; then
+    echo "[CPanCloud] Running BUILD_CMD..."
+    bash -lc "$BUILD_SPEC"
+fi
+
+# 3. Execute Start Command (explicit or smart auto-detect)
+if [ -n "$START_SPEC" ] && [ "${START_SPEC,,}" != "auto" ]; then
+    echo "[CPanCloud] Launching: $START_SPEC"
+    exec bash -lc "$START_SPEC"
+fi
+
+# Auto-detection across runtimes
+if [ "$RUNTIME_HINT" = "web" ] || { [ -f "index.html" ] && [ ! -f "package.json" ] && [ ! -f "index.php" ] && command -v caddy >/dev/null 2>&1; }; then
+    echo "[CPanCloud] Serving static site with Caddy on :$PORT..."
+    exec caddy file-server --listen ":$PORT" --root "$WORK_DIR"
+fi
+
+if [ -f "package.json" ]; then
+    HAS_START="$(node -e "try{const p=require('./package.json');console.log(p.scripts&&p.scripts.start?'1':'0')}catch{console.log('0')}" 2>/dev/null || echo '0')"
+    if [ "$HAS_START" = "1" ]; then
+        if [ -f "bun.lockb" ] || [ -f "bun.lock" ] || [ "$RUNTIME_HINT" = "bun" ]; then
+            command -v bun >/dev/null 2>&1 && exec bun run start
+        fi
+        if [ -f "pnpm-lock.yaml" ] && command -v pnpm >/dev/null 2>&1; then
+            exec pnpm run start
+        elif [ -f "yarn.lock" ] && command -v yarn >/dev/null 2>&1; then
+            exec yarn start
+        else
+            exec npm run start
+        fi
+    fi
+fi
+
+# JavaScript / TypeScript / Bun entrypoint detection
+for candidate in dist/main.js dist/index.js build/index.js server.js index.js app.js main.js bot.js src/index.js; do
+    if [ -f "$candidate" ]; then
+        if [ "$RUNTIME_HINT" = "bun" ] && command -v bun >/dev/null 2>&1; then
+            exec bun run "$candidate"
+        elif command -v node >/dev/null 2>&1; then
+            exec node "$candidate"
+        fi
+    fi
+done
+for ts_candidate in src/index.ts index.ts main.ts app.ts; do
+    if [ -f "$ts_candidate" ]; then
+        if [ "$RUNTIME_HINT" = "bun" ] && command -v bun >/dev/null 2>&1; then
+            exec bun run "$ts_candidate"
+        elif command -v tsx >/dev/null 2>&1; then
+            exec tsx "$ts_candidate"
+        fi
+    fi
+done
+
+# Python entrypoint detection
+if command -v python3 >/dev/null 2>&1; then
+    if [ -f "manage.py" ]; then
+        exec python3 manage.py runserver "0.0.0.0:$PORT"
+    fi
+    for py_candidate in app.py main.py server.py bot.py run.py; do
+        if [ -f "$py_candidate" ]; then
+            exec python3 "$py_candidate"
+        fi
+    done
+fi
+
+# Go entrypoint detection
+if [ -f "go.mod" ] && command -v go >/dev/null 2>&1; then
+    if [ ! -x ".cpancloud/app" ]; then
+        echo "[CPanCloud] Building Go application..."
+        go build -o .cpancloud/app .
+    fi
+    exec ./.cpancloud/app
+fi
+
+# Rust entrypoint detection
+if [ -f "Cargo.toml" ] && command -v cargo >/dev/null 2>&1; then
+    exec cargo run --release
+fi
+
+# PHP entrypoint detection
+if command -v php >/dev/null 2>&1; then
+    if [ -f "public/index.php" ]; then
+        exec php -S "0.0.0.0:$PORT" -t public
+    elif [ -f "index.php" ]; then
+        exec php -S "0.0.0.0:$PORT" index.php
+    fi
+fi
+
+# Java JAR detection
+if command -v java >/dev/null 2>&1; then
+    JAR_FILE="$(find . target build/libs -maxdepth 2 -name '*.jar' 2>/dev/null | head -n 1 || true)"
+    if [ -n "$JAR_FILE" ]; then
+        exec java -Xms128M -XX:MaxRAMPercentage=90.0 "-Dserver.port=$PORT" -jar "$JAR_FILE"
+    fi
+fi
+
+# .NET entrypoint detection
+if command -v dotnet >/dev/null 2>&1; then
+    CSPROJ="$(find . -maxdepth 2 -name '*.csproj' 2>/dev/null | head -n 1 || true)"
+    if [ -n "$CSPROJ" ]; then
+        exec dotnet run --project "$CSPROJ" --urls "http://0.0.0.0:$PORT"
+    fi
+fi
+
+# Elixir entrypoint detection
+if [ -f "mix.exs" ] && command -v mix >/dev/null 2>&1; then
+    exec mix run --no-halt
+fi
+
+# Ruby entrypoint detection
+if command -v ruby >/dev/null 2>&1; then
+    if [ -f "bin/rails" ]; then
+        exec bundle exec rails server -b 0.0.0.0 -p "$PORT"
+    fi
+    for rb_candidate in app.rb main.rb server.rb; do
+        if [ -f "$rb_candidate" ]; then
+            exec ruby "$rb_candidate"
+        fi
+    done
+fi
+
+echo "[CPanCloud] No runnable project detected in '$WORK_DIR'. Deploy from GitHub or upload your files, then set START_CMD if needed."
+exit 0

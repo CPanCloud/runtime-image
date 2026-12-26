@@ -1,0 +1,42 @@
+{
+    "_comment": "CPanCloud Standardized Egg (PTDL_v2) - Pure Runtime, Zero Git Variables",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2026-12-26T07:04:37+00:00",
+    "name": "RabbitMQ",
+    "author": "support@cpancloud.com",
+    "description": "Reliable message broker powered by Erlang/OTP.",
+    "features": null,
+    "docker_images": {
+        "Erlang 26 (RabbitMQ)": "ghcr.io/cpancloud/pods-app:rabbitmq"
+    },
+    "file_denylist": [],
+    "startup": "./sbin/rabbitmq-server",
+    "config": {
+        "files": "{}",
+        "startup": "{\"done\":\"completed with\"}",
+        "logs": "{}",
+        "stop": "^C"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/ash\necho '[CPanCloud] RabbitMQ ready.'\n",
+            "container": "ghcr.io/cpancloud/installer:alpine",
+            "entrypoint": "ash"
+        }
+    },
+    "variables": [
+        {
+            "name": "RabbitMQ Version",
+            "description": "RabbitMQ release version.",
+            "env_variable": "RABBITMQ_VERSION",
+            "default_value": "latest",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:20",
+            "field_type": "text"
+        }
+    ]
+}

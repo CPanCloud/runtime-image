@@ -1,0 +1,42 @@
+{
+    "_comment": "CPanCloud Standardized Egg (PTDL_v2) - Pure Runtime, Zero Git Variables",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2026-12-26T07:04:37+00:00",
+    "name": "PocketMine-MP",
+    "author": "support@cpancloud.com",
+    "description": "PHP-based extensible Minecraft Bedrock server software with Poggit plugin support.",
+    "features": null,
+    "docker_images": {
+        "PocketMine-MP (PHP 8.3)": "ghcr.io/cpancloud/games-bedrock:pmmp-php83"
+    },
+    "file_denylist": [],
+    "startup": "./bin/php7/bin/php ./PocketMine-MP.phar --no-wizard --disable-ansi",
+    "config": {
+        "files": "{\"server.properties\":{\"parser\":\"properties\",\"find\":{\"server-port\":\"{{server.build.default.port}}\"}}}",
+        "startup": "{\"done\":\"Done (\"}",
+        "logs": "{}",
+        "stop": "stop"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/bash\ncd /mnt/server\ncurl -sSL https://github.com/pmmp/PocketMine-MP/releases/latest/download/PocketMine-MP.phar -o PocketMine-MP.phar\n",
+            "container": "ghcr.io/cpancloud/installer:debian",
+            "entrypoint": "bash"
+        }
+    },
+    "variables": [
+        {
+            "name": "PMMP Version",
+            "description": "PocketMine-MP release tag or latest.",
+            "env_variable": "VERSION",
+            "default_value": "latest",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:32",
+            "field_type": "text"
+        }
+    ]
+}

@@ -1,0 +1,82 @@
+{
+    "_comment": "CPanCloud Standardized Egg (PTDL_v2) - Pure Runtime, Zero Git Variables",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2026-12-26T07:04:37+00:00",
+    "name": "FiveM",
+    "author": "support@cpancloud.com",
+    "description": "Cfx.re FiveM FXServer runtime with txAdmin support.",
+    "features": null,
+    "docker_images": {
+        "FiveM FXServer (Debian)": "ghcr.io/cpancloud/games-gta:debian"
+    },
+    "file_denylist": [],
+    "startup": "./alpine/opt/cfx-server/ld-musl-x86_64.so.1 --library-path \"./alpine/usr/lib/v8/:./alpine/lib/:./alpine/usr/lib/\" -- ./alpine/opt/cfx-server/FXServer +set citizen_dir ./alpine/opt/cfx-server/citizen/ +set sv_licenseKey {{FIVEM_LICENSE}} +set steam_webApiKey {{STEAM_WEBAPIKEY}} +set sv_maxclients {{MAX_PLAYERS}} +set serverProfile default +set txAdminPort {{TXADMIN_PORT}} +exec server.cfg",
+    "config": {
+        "files": "{}",
+        "startup": "{\"done\":\"Started resource\"}",
+        "logs": "{}",
+        "stop": "quit"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/bash\ncd /mnt/server\nURL=$(curl -sSL https://changelogs-live.fivem.net/api/changelog/versions/linux/server | jq -r '.recommended_download')\ncurl -sSL -o fx.tar.xz \"$URL\" && tar -xf fx.tar.xz && rm -f fx.tar.xz\n",
+            "container": "ghcr.io/cpancloud/installer:debian",
+            "entrypoint": "bash"
+        }
+    },
+    "variables": [
+        {
+            "name": "FiveM License Key",
+            "description": "Cfx.re Keymaster license key.",
+            "env_variable": "FIVEM_LICENSE",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:128",
+            "field_type": "text"
+        },
+        {
+            "name": "FXServer Artifact Version",
+            "description": "Artifact build (recommended, latest, or build number).",
+            "env_variable": "FIVEM_VERSION",
+            "default_value": "recommended",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:32",
+            "field_type": "text"
+        },
+        {
+            "name": "Max Players",
+            "description": "Maximum slots.",
+            "env_variable": "MAX_PLAYERS",
+            "default_value": "48",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|integer|between:1,2048",
+            "field_type": "text"
+        },
+        {
+            "name": "txAdmin Port",
+            "description": "Secondary allocation port for txAdmin.",
+            "env_variable": "TXADMIN_PORT",
+            "default_value": "40120",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|integer|between:1025,65535",
+            "field_type": "text"
+        },
+        {
+            "name": "Steam Web API Key",
+            "description": "Optional Steam Web API Key.",
+            "env_variable": "STEAM_WEBAPIKEY",
+            "default_value": "none",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:64",
+            "field_type": "text"
+        }
+    ]
+}

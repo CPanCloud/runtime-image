@@ -1,0 +1,42 @@
+{
+    "_comment": "CPanCloud Standardized Egg (PTDL_v2) - Pure Runtime, Zero Git Variables",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2026-12-26T07:04:37+00:00",
+    "name": "Assetto Corsa",
+    "author": "support@cpancloud.com",
+    "description": "Assetto Corsa racing dedicated server.",
+    "features": null,
+    "docker_images": {
+        "SteamCMD Runtime (Debian)": "ghcr.io/cpancloud/games-steam:debian"
+    },
+    "file_denylist": [],
+    "startup": "./acServer",
+    "config": {
+        "files": "{}",
+        "startup": "{\"done\":\"Server started\"}",
+        "logs": "{}",
+        "stop": "^C"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/bash\necho '[CPanCloud] Assetto Corsa ready.'\n",
+            "container": "ghcr.io/cpancloud/installer:debian",
+            "entrypoint": "bash"
+        }
+    },
+    "variables": [
+        {
+            "name": "Steam App ID",
+            "description": "SteamCMD App ID.",
+            "env_variable": "SRCDS_APPID",
+            "default_value": "302550",
+            "user_viewable": true,
+            "user_editable": false,
+            "rules": "required|numeric",
+            "field_type": "text"
+        }
+    ]
+}

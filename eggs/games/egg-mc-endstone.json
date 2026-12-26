@@ -1,0 +1,42 @@
+{
+    "_comment": "CPanCloud Standardized Egg (PTDL_v2) - Pure Runtime, Zero Git Variables",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2026-12-26T07:04:37+00:00",
+    "name": "Endstone",
+    "author": "support@cpancloud.com",
+    "description": "Plugin API layer for official Minecraft Bedrock Dedicated Server.",
+    "features": null,
+    "docker_images": {
+        "Endstone (Python 3.12)": "ghcr.io/cpancloud/games-bedrock:endstone-py312"
+    },
+    "file_denylist": [],
+    "startup": "endstone --yes",
+    "config": {
+        "files": "{}",
+        "startup": "{\"done\":\"Server started.\"}",
+        "logs": "{}",
+        "stop": "stop"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/bash\necho '[CPanCloud] Endstone initialized.'\n",
+            "container": "ghcr.io/cpancloud/installer:debian",
+            "entrypoint": "bash"
+        }
+    },
+    "variables": [
+        {
+            "name": "Endstone Version",
+            "description": "Endstone PyPI version or latest.",
+            "env_variable": "ENDSTONE_VERSION",
+            "default_value": "latest",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:32",
+            "field_type": "text"
+        }
+    ]
+}

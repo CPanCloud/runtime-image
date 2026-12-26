@@ -1,0 +1,78 @@
+{
+    "_comment": "CPanCloud Standardized Egg (PTDL_v2) - Pure Runtime, Zero Git Variables",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2026-12-26T07:04:37+00:00",
+    "name": "Forge Minecraft",
+    "author": "support@cpancloud.com",
+    "description": "Minecraft Forge modded server.",
+    "features": null,
+    "docker_images": {
+        "Java 25": "ghcr.io/cpancloud/games-java:25",
+        "Java 22": "ghcr.io/cpancloud/games-java:22",
+        "Java 21 (LTS)": "ghcr.io/cpancloud/games-java:21",
+        "Java 17 (LTS)": "ghcr.io/cpancloud/games-java:17",
+        "Java 16": "ghcr.io/cpancloud/games-java:16",
+        "Java 11 (LTS)": "ghcr.io/cpancloud/games-java:11",
+        "Java 8": "ghcr.io/cpancloud/games-java:8"
+    },
+    "file_denylist": [],
+    "startup": "java -Xms128M -XX:MaxRAMPercentage=95.0 -Dterminal.jline=false -Dterminal.ansi=true $( [[ ! -f unix_args.txt ]] && printf %s \"-jar {{SERVER_JARFILE}}\" || printf %s \"@unix_args.txt\" ) nogui",
+    "config": {
+        "files": "{\"server.properties\":{\"parser\":\"properties\",\"find\":{\"server-ip\":\"0.0.0.0\",\"server-port\":\"{{server.build.default.port}}\",\"query.port\":\"{{server.build.default.port}}\"}}}",
+        "startup": "{\"done\":\")! For help, type \"}",
+        "logs": "{}",
+        "stop": "stop"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/bash\necho '[CPanCloud] Use Version Changer to install exact Forge builds.'\n",
+            "container": "ghcr.io/cpancloud/installer:debian",
+            "entrypoint": "bash"
+        }
+    },
+    "variables": [
+        {
+            "name": "Server Jar File",
+            "description": "Server jar filename.",
+            "env_variable": "SERVER_JARFILE",
+            "default_value": "server.jar",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|regex:/^([\\w\\d._-]+)(\\.jar)$/",
+            "field_type": "text"
+        },
+        {
+            "name": "Minecraft Version",
+            "description": "Minecraft version.",
+            "env_variable": "MC_VERSION",
+            "default_value": "latest",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:16",
+            "field_type": "text"
+        },
+        {
+            "name": "Build Type",
+            "description": "Recommended or latest Forge build.",
+            "env_variable": "BUILD_TYPE",
+            "default_value": "recommended",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|in:recommended,latest",
+            "field_type": "text"
+        },
+        {
+            "name": "Forge Version",
+            "description": "Optional explicit Forge version.",
+            "env_variable": "FORGE_VERSION",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|regex:/^[0-9\\.\\-]+$/",
+            "field_type": "text"
+        }
+    ]
+}

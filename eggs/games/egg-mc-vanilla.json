@@ -1,0 +1,58 @@
+{
+    "_comment": "CPanCloud Standardized Egg (PTDL_v2) - Pure Runtime, Zero Git Variables",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2026-12-26T07:04:37+00:00",
+    "name": "Vanilla Minecraft",
+    "author": "support@cpancloud.com",
+    "description": "Official Mojang Vanilla Minecraft Java server.",
+    "features": null,
+    "docker_images": {
+        "Java 25": "ghcr.io/cpancloud/games-java:25",
+        "Java 22": "ghcr.io/cpancloud/games-java:22",
+        "Java 21 (LTS)": "ghcr.io/cpancloud/games-java:21",
+        "Java 17 (LTS)": "ghcr.io/cpancloud/games-java:17",
+        "Java 16": "ghcr.io/cpancloud/games-java:16",
+        "Java 11 (LTS)": "ghcr.io/cpancloud/games-java:11",
+        "Java 8": "ghcr.io/cpancloud/games-java:8"
+    },
+    "file_denylist": [],
+    "startup": "java -Xms128M -XX:MaxRAMPercentage=95.0 -jar {{SERVER_JARFILE}} nogui",
+    "config": {
+        "files": "{\"server.properties\":{\"parser\":\"properties\",\"find\":{\"server-ip\":\"0.0.0.0\",\"server-port\":\"{{server.build.default.port}}\",\"query.port\":\"{{server.build.default.port}}\"}}}",
+        "startup": "{\"done\":\")! For help, type \"}",
+        "logs": "{}",
+        "stop": "stop"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/ash\ncd /mnt/server\nVER=\"${VANILLA_VERSION:-latest}\"\n[ \"$VER\" = \"latest\" ] && VER=$(curl -sSL https://versions.mcjars.app/api/v2/builds/VANILLA | jq -r '.builds | keys | last')\nURL=$(curl -sSL \"https://versions.mcjars.app/api/v2/builds/VANILLA/${VER}\" | jq -r '.builds[0].jarUrl')\n[ -n \"$URL\" ] && [ \"$URL\" != \"null\" ] && curl -sSL -o \"${SERVER_JARFILE:-server.jar}\" \"$URL\"\n",
+            "container": "ghcr.io/cpancloud/installer:alpine",
+            "entrypoint": "ash"
+        }
+    },
+    "variables": [
+        {
+            "name": "Server Jar File",
+            "description": "Server jar filename.",
+            "env_variable": "SERVER_JARFILE",
+            "default_value": "server.jar",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|regex:/^([\\w\\d._-]+)(\\.jar)$/",
+            "field_type": "text"
+        },
+        {
+            "name": "Vanilla Version",
+            "description": "Minecraft version or latest.",
+            "env_variable": "VANILLA_VERSION",
+            "default_value": "latest",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|between:3,20",
+            "field_type": "text"
+        }
+    ]
+}

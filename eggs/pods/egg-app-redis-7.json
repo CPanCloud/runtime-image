@@ -1,0 +1,42 @@
+{
+    "_comment": "CPanCloud Standardized Egg (PTDL_v2) - Pure Runtime, Zero Git Variables",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2026-12-26T07:04:37+00:00",
+    "name": "Redis 7",
+    "author": "support@cpancloud.com",
+    "description": "In-memory key-value data store and message broker.",
+    "features": null,
+    "docker_images": {
+        "Redis 7": "ghcr.io/cpancloud/pods-app:redis-7"
+    },
+    "file_denylist": [],
+    "startup": "redis-server --save 60 1 --dir /home/container/ --bind 0.0.0.0 --port {{SERVER_PORT}} --requirepass \"{{SERVER_PASSWORD}}\" --maxmemory {{SERVER_MEMORY}}mb",
+    "config": {
+        "files": "{}",
+        "startup": "{\"done\":\"Ready to accept connections\"}",
+        "logs": "{}",
+        "stop": "^C"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/ash\nmkdir -p /mnt/server\necho '[CPanCloud] Redis 7 workspace initialized.'\n",
+            "container": "ghcr.io/cpancloud/installer:alpine",
+            "entrypoint": "ash"
+        }
+    },
+    "variables": [
+        {
+            "name": "Redis Password",
+            "description": "Authentication password required by clients connecting to Redis.",
+            "env_variable": "SERVER_PASSWORD",
+            "default_value": "ChangeMeStrongPassword",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|min:6|max:128",
+            "field_type": "text"
+        }
+    ]
+}

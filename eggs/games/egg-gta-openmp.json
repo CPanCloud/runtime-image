@@ -1,0 +1,42 @@
+{
+    "_comment": "CPanCloud Standardized Egg (PTDL_v2) - Pure Runtime, Zero Git Variables",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2026-12-26T07:04:37+00:00",
+    "name": "SA-MP / open.mp",
+    "author": "support@cpancloud.com",
+    "description": "Modern open.mp & SA-MP GTA San Andreas multiplayer server.",
+    "features": null,
+    "docker_images": {
+        "open.mp (Debian)": "ghcr.io/cpancloud/games-gta:debian"
+    },
+    "file_denylist": [],
+    "startup": "./omp-server",
+    "config": {
+        "files": "{}",
+        "startup": "{\"done\":\"Server started\"}",
+        "logs": "{}",
+        "stop": "^C"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/bash\ncd /mnt/server\nURL=$(curl -sSL https://api.github.com/repos/openmultiplayer/open.mp/releases/latest | jq -r '.assets[] | select(.name | test(\"linux-x86.*\\\\.tar\\\\.gz$\")) | .browser_download_url' | head -n 1)\n[ -n \"$URL\" ] && curl -sSL -o omp.tar.gz \"$URL\" && tar -xzf omp.tar.gz --strip-components=1 && rm -f omp.tar.gz && chmod +x omp-server\n",
+            "container": "ghcr.io/cpancloud/installer:debian",
+            "entrypoint": "bash"
+        }
+    },
+    "variables": [
+        {
+            "name": "open.mp Version",
+            "description": "Release version tag or latest.",
+            "env_variable": "VERSION",
+            "default_value": "latest",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:32",
+            "field_type": "text"
+        }
+    ]
+}

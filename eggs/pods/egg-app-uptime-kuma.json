@@ -1,0 +1,31 @@
+{
+    "_comment": "CPanCloud Standardized Egg (PTDL_v2) - Pure Runtime, Zero Git Variables",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2026-12-26T07:04:37+00:00",
+    "name": "Uptime Kuma",
+    "author": "support@cpancloud.com",
+    "description": "Self-hosted uptime monitoring dashboard.",
+    "features": null,
+    "docker_images": {
+        "Uptime Kuma (Node 20)": "ghcr.io/cpancloud/pods-app:uptime-kuma"
+    },
+    "file_denylist": [],
+    "startup": "node /home/container/server/server.js --port={{SERVER_PORT}}",
+    "config": {
+        "files": "{}",
+        "startup": "{\"done\":\"Listening on\"}",
+        "logs": "{}",
+        "stop": "^C"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/bash\ncd /mnt/server\nif [ ! -f server/server.js ]; then git clone --depth 1 https://github.com/louislam/uptime-kuma.git . && npm run setup; fi\n",
+            "container": "ghcr.io/cpancloud/installer:debian",
+            "entrypoint": "bash"
+        }
+    },
+    "variables": []
+}

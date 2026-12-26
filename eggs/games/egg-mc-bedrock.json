@@ -1,0 +1,42 @@
+{
+    "_comment": "CPanCloud Standardized Egg (PTDL_v2) - Pure Runtime, Zero Git Variables",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2026-12-26T07:04:37+00:00",
+    "name": "Vanilla Bedrock",
+    "author": "support@cpancloud.com",
+    "description": "Official Mojang Minecraft Bedrock Dedicated Server (BDS) with auto Resource/Behavior Pack support.",
+    "features": null,
+    "docker_images": {
+        "Bedrock Runtime (Debian)": "ghcr.io/cpancloud/games-bedrock:bds"
+    },
+    "file_denylist": [],
+    "startup": "LD_LIBRARY_PATH=. ./bedrock_server",
+    "config": {
+        "files": "{\"server.properties\":{\"parser\":\"properties\",\"find\":{\"server-port\":\"{{server.build.default.port}}\"}}}",
+        "startup": "{\"done\":\"Server started.\"}",
+        "logs": "{}",
+        "stop": "stop"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/bash\ncd /mnt/server\nVER=\"${BEDROCK_VERSION:-latest}\"\nif [ \"$VER\" = \"latest\" ]; then\n  URL=$(curl -sSL -A 'Mozilla/5.0' https://net-secondary.web.minecraft-services.net/api/v1.0/download/links | jq -r '.result.links[] | select(.downloadType==\"serverBedrockLinux\") | .downloadUrl' | head -n 1)\nelse\n  URL=\"https://www.minecraft.net/bedrockdedicatedserver/bin-linux/bedrock-server-${VER}.zip\"\nfi\ncurl -sSL -A 'Mozilla/5.0' -o bedrock.zip \"$URL\" && unzip -o bedrock.zip && rm -f bedrock.zip && chmod +x bedrock_server\n",
+            "container": "ghcr.io/cpancloud/installer:debian",
+            "entrypoint": "bash"
+        }
+    },
+    "variables": [
+        {
+            "name": "Bedrock Version",
+            "description": "Bedrock Dedicated Server version or latest.",
+            "env_variable": "BEDROCK_VERSION",
+            "default_value": "latest",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:32",
+            "field_type": "text"
+        }
+    ]
+}

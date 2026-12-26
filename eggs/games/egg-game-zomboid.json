@@ -1,0 +1,72 @@
+{
+    "_comment": "CPanCloud Standardized Egg (PTDL_v2) - Pure Runtime, Zero Git Variables",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2026-12-26T07:04:37+00:00",
+    "name": "Project Zomboid",
+    "author": "support@cpancloud.com",
+    "description": "Project Zomboid multiplayer survival server.",
+    "features": null,
+    "docker_images": {
+        "SteamCMD Runtime (Debian)": "ghcr.io/cpancloud/games-steam:debian"
+    },
+    "file_denylist": [],
+    "startup": "./start-server.sh -servername {{SERVER_NAME}} -adminpassword {{ADMIN_PASSWORD}}",
+    "config": {
+        "files": "{}",
+        "startup": "{\"done\":\"SERVER STARTED\"}",
+        "logs": "{}",
+        "stop": "quit"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/bash\necho '[CPanCloud] Project Zomboid ready.'\n",
+            "container": "ghcr.io/cpancloud/installer:debian",
+            "entrypoint": "bash"
+        }
+    },
+    "variables": [
+        {
+            "name": "Server Name",
+            "description": "Save & configuration name.",
+            "env_variable": "SERVER_NAME",
+            "default_value": "cpancloud_pz",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:40",
+            "field_type": "text"
+        },
+        {
+            "name": "Admin Password",
+            "description": "In-game admin password.",
+            "env_variable": "ADMIN_PASSWORD",
+            "default_value": "ChangeMeAdmin",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:64",
+            "field_type": "text"
+        },
+        {
+            "name": "Beta Branch",
+            "description": "Steam branch (public, unstable, legacy41).",
+            "env_variable": "BETA_BRANCH",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:32",
+            "field_type": "text"
+        },
+        {
+            "name": "Steam App ID",
+            "description": "SteamCMD App ID.",
+            "env_variable": "SRCDS_APPID",
+            "default_value": "380870",
+            "user_viewable": true,
+            "user_editable": false,
+            "rules": "required|numeric",
+            "field_type": "text"
+        }
+    ]
+}

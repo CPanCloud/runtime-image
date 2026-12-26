@@ -1,0 +1,62 @@
+{
+    "_comment": "CPanCloud Standardized Egg (PTDL_v2) - Pure Runtime, Zero Git Variables",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2026-12-26T07:04:37+00:00",
+    "name": "RedM",
+    "author": "support@cpancloud.com",
+    "description": "Cfx.re RedM multiplayer server for Red Dead Redemption 2.",
+    "features": null,
+    "docker_images": {
+        "RedM FXServer (Debian)": "ghcr.io/cpancloud/games-gta:debian"
+    },
+    "file_denylist": [],
+    "startup": "./alpine/opt/cfx-server/ld-musl-x86_64.so.1 --library-path \"./alpine/usr/lib/v8/:./alpine/lib/:./alpine/usr/lib/\" -- ./alpine/opt/cfx-server/FXServer +set citizen_dir ./alpine/opt/cfx-server/citizen/ +set gamename rdr3 +set sv_licenseKey {{FIVEM_LICENSE}} +set sv_maxclients {{MAX_PLAYERS}} +exec server.cfg",
+    "config": {
+        "files": "{}",
+        "startup": "{\"done\":\"Started resource\"}",
+        "logs": "{}",
+        "stop": "quit"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/bash\ncd /mnt/server\nURL=$(curl -sSL https://changelogs-live.fivem.net/api/changelog/versions/linux/server | jq -r '.recommended_download')\ncurl -sSL -o fx.tar.xz \"$URL\" && tar -xf fx.tar.xz && rm -f fx.tar.xz\n",
+            "container": "ghcr.io/cpancloud/installer:debian",
+            "entrypoint": "bash"
+        }
+    },
+    "variables": [
+        {
+            "name": "RedM License Key",
+            "description": "Cfx.re Keymaster license key.",
+            "env_variable": "FIVEM_LICENSE",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:128",
+            "field_type": "text"
+        },
+        {
+            "name": "Artifact Version",
+            "description": "FXServer artifact version.",
+            "env_variable": "REDM_VERSION",
+            "default_value": "recommended",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:32",
+            "field_type": "text"
+        },
+        {
+            "name": "Max Players",
+            "description": "Maximum slots.",
+            "env_variable": "MAX_PLAYERS",
+            "default_value": "32",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|integer|between:1,1024",
+            "field_type": "text"
+        }
+    ]
+}

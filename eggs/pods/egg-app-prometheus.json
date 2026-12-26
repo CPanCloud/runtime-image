@@ -1,0 +1,52 @@
+{
+    "_comment": "CPanCloud Standardized Egg (PTDL_v2) - Pure Runtime, Zero Git Variables",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2026-12-26T07:04:37+00:00",
+    "name": "Prometheus",
+    "author": "support@cpancloud.com",
+    "description": "Time-series metrics monitoring engine.",
+    "features": null,
+    "docker_images": {
+        "Prometheus Runtime": "ghcr.io/cpancloud/pods-app:observability"
+    },
+    "file_denylist": [],
+    "startup": "./prometheus --web.listen-address=0.0.0.0:{{SERVER_PORT}} --config.file=/home/container/prometheus.yml --storage.tsdb.path=/home/container/data --storage.tsdb.retention.time={{DATA_SAVE_TIME}}",
+    "config": {
+        "files": "{}",
+        "startup": "{\"done\":\"Server is ready to receive web requests\"}",
+        "logs": "{}",
+        "stop": "^C"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/bash\necho '[CPanCloud] Prometheus ready.'\n",
+            "container": "ghcr.io/cpancloud/installer:debian",
+            "entrypoint": "bash"
+        }
+    },
+    "variables": [
+        {
+            "name": "Prometheus Version",
+            "description": "Prometheus release version.",
+            "env_variable": "PROMETHEUS_VERSION",
+            "default_value": "latest",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:20",
+            "field_type": "text"
+        },
+        {
+            "name": "Retention Period",
+            "description": "Time-series retention period (e.g. 15d, 30d).",
+            "env_variable": "DATA_SAVE_TIME",
+            "default_value": "15d",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:16",
+            "field_type": "text"
+        }
+    ]
+}

@@ -1,0 +1,62 @@
+{
+    "_comment": "CPanCloud Standardized Egg (PTDL_v2) - Pure Runtime, Zero Git Variables",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2026-12-26T07:04:37+00:00",
+    "name": "Icarus",
+    "author": "support@cpancloud.com",
+    "description": "Icarus dedicated co-op survival server.",
+    "features": null,
+    "docker_images": {
+        "SteamCMD Runtime (Debian)": "ghcr.io/cpancloud/games-steam:debian"
+    },
+    "file_denylist": [],
+    "startup": "./IcarusServer.sh -Port={{SERVER_PORT}} -QueryPort={{QUERY_PORT}} -SteamServerName=\"{{SERVER_NAME}}\"",
+    "config": {
+        "files": "{}",
+        "startup": "{\"done\":\"LogIcarus\"}",
+        "logs": "{}",
+        "stop": "^C"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/bash\necho '[CPanCloud] Icarus ready.'\n",
+            "container": "ghcr.io/cpancloud/installer:debian",
+            "entrypoint": "bash"
+        }
+    },
+    "variables": [
+        {
+            "name": "Server Name",
+            "description": "Display server name.",
+            "env_variable": "SERVER_NAME",
+            "default_value": "CPanCloud Icarus",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:64",
+            "field_type": "text"
+        },
+        {
+            "name": "Query Port",
+            "description": "Steam Query port.",
+            "env_variable": "QUERY_PORT",
+            "default_value": "27015",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|integer",
+            "field_type": "text"
+        },
+        {
+            "name": "Steam App ID",
+            "description": "SteamCMD App ID.",
+            "env_variable": "SRCDS_APPID",
+            "default_value": "2089300",
+            "user_viewable": true,
+            "user_editable": false,
+            "rules": "required|numeric",
+            "field_type": "text"
+        }
+    ]
+}

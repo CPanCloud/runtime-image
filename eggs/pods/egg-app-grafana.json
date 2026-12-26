@@ -1,0 +1,42 @@
+{
+    "_comment": "CPanCloud Standardized Egg (PTDL_v2) - Pure Runtime, Zero Git Variables",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2026-12-26T07:04:37+00:00",
+    "name": "Grafana",
+    "author": "support@cpancloud.com",
+    "description": "Observability & analytics dashboards.",
+    "features": null,
+    "docker_images": {
+        "Grafana Runtime": "ghcr.io/cpancloud/pods-app:observability"
+    },
+    "file_denylist": [],
+    "startup": "./bin/grafana server web",
+    "config": {
+        "files": "{}",
+        "startup": "{\"done\":\"HTTP Server Listen\"}",
+        "logs": "{}",
+        "stop": "^C"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/bash\necho '[CPanCloud] Grafana ready.'\n",
+            "container": "ghcr.io/cpancloud/installer:debian",
+            "entrypoint": "bash"
+        }
+    },
+    "variables": [
+        {
+            "name": "Grafana Version",
+            "description": "Grafana release version (or latest).",
+            "env_variable": "GRAFANA_VERSION",
+            "default_value": "latest",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:20",
+            "field_type": "text"
+        }
+    ]
+}

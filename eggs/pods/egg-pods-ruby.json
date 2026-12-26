@@ -1,0 +1,73 @@
+{
+    "_comment": "CPanCloud Standardized Egg (PTDL_v2) - Pure Runtime, Zero Git Variables",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2026-12-26T07:04:37+00:00",
+    "name": "Ruby",
+    "author": "support@cpancloud.com",
+    "description": "Universal Ruby + Bundler runtime for Ruby on Rails, Sinatra, and workers.",
+    "features": null,
+    "docker_images": {
+        "Ruby 3.4": "ghcr.io/cpancloud/pods-ruby:3.4",
+        "Ruby 3.3": "ghcr.io/cpancloud/pods-ruby:3.3"
+    },
+    "file_denylist": [],
+    "startup": "bash -lc 'if [ -x /usr/local/bin/cpancloud-run ]; then CPANCLOUD_RUNTIME=ruby exec /usr/local/bin/cpancloud-run; fi; export PORT=\"${SERVER_PORT:-3000}\" HOST=\"${HOST:-0.0.0.0}\" NODE_ENV=\"${NODE_ENV:-production}\"; WD=\"/home/container\"; RR=\"${ROOT_DIR:-.}\"; RR=\"${RR#/}\"; if [ -n \"$RR\" ] && [ \"$RR\" != \".\" ] && [[ \"$RR\" != *\"..\"* ]] && [ -d \"$WD/$RR\" ]; then WD=\"$WD/$RR\"; fi; cd \"$WD\" || exit 1; if [ -f /home/container/.env ]; then set -a; while IFS= read -r l || [ -n \"$l\" ]; do l=\"${l%$'\\r'}\"; [[ -z \"$l\" || \"$l\" =~ ^[[:space:]]*# ]] && continue; [[ \"$l\" =~ ^(PATH|HOME|LD_PRELOAD|LD_LIBRARY_PATH|BASH_ENV|ENV|IFS|SERVER_PORT)= ]] && continue; [[ \"$l\" =~ ^[A-Za-z_][A-Za-z0-9_]*= ]] && export \"${l%%=*}=${l#*=}\"; done < /home/container/.env; set +a; fi; if [ -n \"${INSTALL_CMD:-}\" ] && [ \"${INSTALL_CMD,,}\" != \"skip\" ] && [ \"${INSTALL_CMD,,}\" != \"none\" ] && [ \"${INSTALL_CMD,,}\" != \"auto\" ]; then bash -lc \"$INSTALL_CMD\"; elif [ \"${INSTALL_CMD:-auto}\" = \"auto\" ]; then if [ -f package.json ] && [ ! -d node_modules ]; then (command -v bun >/dev/null && [ -f bun.lockb ] && bun install) || (command -v pnpm >/dev/null && [ -f pnpm-lock.yaml ] && pnpm install) || (command -v yarn >/dev/null && [ -f yarn.lock ] && yarn install) || (command -v npm >/dev/null && npm install --no-audit --no-fund); fi; if [ -f requirements.txt ] && [ ! -d .local ] && command -v pip >/dev/null; then pip install --no-cache-dir --prefix .local -r requirements.txt; fi; fi; if [ -n \"${BUILD_CMD:-}\" ]; then bash -lc \"$BUILD_CMD\"; fi; if [ -n \"${START_CMD:-}\" ] && [ \"${START_CMD,,}\" != \"auto\" ]; then exec bash -lc \"$START_CMD\"; fi; if [ -f bin/rails ]; then exec bundle exec rails server -b 0.0.0.0 -p $PORT; fi; for f in app.rb main.rb server.rb; do [ -f \"$f\" ] && exec ruby \"$f\"; done; echo \"[CPanCloud] Deploy your Ruby project.\"'",
+    "config": {
+        "files": "{}",
+        "startup": "{\"done\":\"listening\"}",
+        "logs": "{}",
+        "stop": "^C"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/bash\nmkdir -p /mnt/server\necho '[CPanCloud] Runtime environment ready. Deploy code via GitHub Integration, File Manager, or SFTP.'\n",
+            "container": "ghcr.io/cpancloud/installer:alpine",
+            "entrypoint": "ash"
+        }
+    },
+    "variables": [
+        {
+            "name": "Start Command",
+            "description": "Command used to launch your application. Use 'auto' to auto-detect entrypoint, or specify any custom command (e.g. bundle exec puma -p $PORT, ruby app.rb).",
+            "env_variable": "START_CMD",
+            "default_value": "auto",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:500",
+            "field_type": "text"
+        },
+        {
+            "name": "Build Command",
+            "description": "Optional build command executed before starting (e.g. npm run build, cargo build --release). Leave empty to skip.",
+            "env_variable": "BUILD_CMD",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:500",
+            "field_type": "text"
+        },
+        {
+            "name": "Install Command",
+            "description": "Dependency install step: 'auto' (smart lockfile-cached auto-detect), 'skip', or a custom command.",
+            "env_variable": "INSTALL_CMD",
+            "default_value": "auto",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:500",
+            "field_type": "text"
+        },
+        {
+            "name": "Working Subdirectory",
+            "description": "Project root relative to /home/container (use '.' for root, or e.g. 'apps/api' for monorepos).",
+            "env_variable": "ROOT_DIR",
+            "default_value": ".",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:120",
+            "field_type": "text"
+        }
+    ]
+}
