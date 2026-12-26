@@ -4,11 +4,15 @@
         "version": "PTDL_v2",
         "update_url": null
     },
-    "exported_at": "2026-12-26T07:04:37+00:00",
+    "exported_at": "2026-12-26T08:25:27+00:00",
     "name": "Sponge (SpongeVanilla)",
     "author": "support@cpancloud.com",
     "description": "SpongeAPI Minecraft Java server.",
-    "features": null,
+    "features": [
+        "eula",
+        "java_version",
+        "pid_limit"
+    ],
     "docker_images": {
         "Java 25": "ghcr.io/cpancloud/games-java:25",
         "Java 22": "ghcr.io/cpancloud/games-java:22",

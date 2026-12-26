@@ -1011,6 +1011,11 @@
                         "Paper"
                     ],
                     "description": "High-performance Spigot/Paper Minecraft Java server.",
+                    "features": [
+                        "eula",
+                        "java_version",
+                        "pid_limit"
+                    ],
                     "docker_images": {
                         "Java 25": "ghcr.io/cpancloud/games-java:25",
                         "Java 22": "ghcr.io/cpancloud/games-java:22",
@@ -1079,6 +1084,11 @@
                         "Purpur"
                     ],
                     "description": "Drop-in replacement for Paper with extra gameplay & performance configuration.",
+                    "features": [
+                        "eula",
+                        "java_version",
+                        "pid_limit"
+                    ],
                     "docker_images": {
                         "Java 25": "ghcr.io/cpancloud/games-java:25",
                         "Java 22": "ghcr.io/cpancloud/games-java:22",
@@ -1147,6 +1157,11 @@
                         "Fabric"
                     ],
                     "description": "Lightweight modular modding toolchain for Minecraft Java Edition.",
+                    "features": [
+                        "eula",
+                        "java_version",
+                        "pid_limit"
+                    ],
                     "docker_images": {
                         "Java 25": "ghcr.io/cpancloud/games-java:25",
                         "Java 22": "ghcr.io/cpancloud/games-java:22",
@@ -1206,6 +1221,11 @@
                         "Forge Minecraft"
                     ],
                     "description": "Minecraft Forge modded server.",
+                    "features": [
+                        "eula",
+                        "java_version",
+                        "pid_limit"
+                    ],
                     "docker_images": {
                         "Java 25": "ghcr.io/cpancloud/games-java:25",
                         "Java 22": "ghcr.io/cpancloud/games-java:22",
@@ -1283,6 +1303,11 @@
                         "Vanilla Minecraft"
                     ],
                     "description": "Official Mojang Vanilla Minecraft Java server.",
+                    "features": [
+                        "eula",
+                        "java_version",
+                        "pid_limit"
+                    ],
                     "docker_images": {
                         "Java 25": "ghcr.io/cpancloud/games-java:25",
                         "Java 22": "ghcr.io/cpancloud/games-java:22",
@@ -1343,6 +1368,11 @@
                         "SpongeVanilla"
                     ],
                     "description": "SpongeAPI Minecraft Java server.",
+                    "features": [
+                        "eula",
+                        "java_version",
+                        "pid_limit"
+                    ],
                     "docker_images": {
                         "Java 25": "ghcr.io/cpancloud/games-java:25",
                         "Java 22": "ghcr.io/cpancloud/games-java:22",
@@ -1403,6 +1433,10 @@
                         "BungeeCord"
                     ],
                     "description": "Minecraft proxy server for linking multi-server networks.",
+                    "features": [
+                        "java_version",
+                        "pid_limit"
+                    ],
                     "docker_images": {
                         "Java 25": "ghcr.io/cpancloud/games-java:25",
                         "Java 22": "ghcr.io/cpancloud/games-java:22",
@@ -1462,6 +1496,10 @@
                         "Velocity"
                     ],
                     "description": "Modern high-performance PaperMC Minecraft proxy.",
+                    "features": [
+                        "java_version",
+                        "pid_limit"
+                    ],
                     "docker_images": {
                         "Java 25": "ghcr.io/cpancloud/games-java:25",
                         "Java 22": "ghcr.io/cpancloud/games-java:22",
