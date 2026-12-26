@@ -12,9 +12,6 @@ $gamesDir = $baseDir . '/eggs/games';
 @mkdir($podsDir, 0755, true);
 @mkdir($gamesDir, 0755, true);
 
-/**
- * Standard 4 universal variables shared by every language/framework Pod egg (ZERO Git variables!).
- */
 function universalPodVariables(string $defaultStart = 'auto', string $startHint = 'auto, npm run start, node dist/main.js, etc.'): array
 {
     return [
@@ -137,9 +134,6 @@ $catalog = [
     'registry' => 'ghcr.io/cpancloud',
     'author' => 'support@cpancloud.com',
     'nests' => [
-        // ═══════════════════════════════════════════════════════════════════
-        // NEST: Apps Pods (Pure Runtimes + Clean 1-Click Apps)
-        // ═══════════════════════════════════════════════════════════════════
         [
             'name' => 'Apps Pods',
             'legacy_names' => ['Apps Pods'],
@@ -436,7 +430,6 @@ $catalog = [
                     ],
                     'variables' => universalPodVariables('auto', 'caddy file-server --listen :$PORT --root dist'),
                 ],
-                // Managed 1-Click Self-Hosted Apps (Clean, human image labels, zero Git clutter)
                 [
                     'slug' => 'app-redis-7',
                     'name' => 'Redis 7',
@@ -654,10 +647,6 @@ $catalog = [
                 ],
             ],
         ],
-
-        // ═══════════════════════════════════════════════════════════════════
-        // NEST: Minecraft (Java, Proxy, & Bedrock — Complete Curated Catalog)
-        // ═══════════════════════════════════════════════════════════════════
         [
             'name' => 'Minecraft',
             'legacy_names' => ['Minecraft'],
@@ -924,10 +913,6 @@ $catalog = [
                 ],
             ],
         ],
-
-        // ═══════════════════════════════════════════════════════════════════
-        // NEST: GTA & Roleplay (FiveM, RedM, open.mp / SA-MP)
-        // ═══════════════════════════════════════════════════════════════════
         [
             'name' => 'GTA & Roleplay',
             'legacy_names' => ['GTA & Roleplay', 'GTA'],
@@ -1026,10 +1011,6 @@ $catalog = [
                 ],
             ],
         ],
-
-        // ═══════════════════════════════════════════════════════════════════
-        // NEST: Rust & Steam Survival Games (Clean Branding, GHCR Images)
-        // ═══════════════════════════════════════════════════════════════════
         [
             'name' => 'Rust',
             'legacy_names' => ['Rust'],
@@ -1080,10 +1061,6 @@ $catalog = [
                 ],
             ],
         ],
-
-        // ═══════════════════════════════════════════════════════════════════
-        // NEST: Steam & Survival Games (CS2, ARK, Palworld, Zomboid, ETS2, Assetto Corsa, Icarus)
-        // ═══════════════════════════════════════════════════════════════════
         [
             'name' => 'Steam & Survival Games',
             'legacy_names' => ['Steam & Survival Games', 'Other Games'],
@@ -1186,10 +1163,6 @@ $catalog = [
                 ],
             ],
         ],
-
-        // ═══════════════════════════════════════════════════════════════════
-        // NEST: Source Engine (Update ARK & existing Source Eggs to clean GHCR)
-        // ═══════════════════════════════════════════════════════════════════
         [
             'name' => 'Source Engine',
             'legacy_names' => ['Source Engine'],
@@ -1224,13 +1197,11 @@ $catalog = [
     ],
 ];
 
-// Write master catalog.json
 file_put_contents(
     $baseDir . '/eggs/catalog.json',
     json_encode($catalog, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n"
 );
 
-// Export individual Pterodactyl PTDL_v2 JSON files
 $count = 0;
 foreach ($catalog['nests'] as $nest) {
     $isPods = ($nest['service_type'] ?? '') === 'pods';

@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Safe single-image local build & push helper for emergency hotfixes.
-# Recommended primary build path: push to https://github.com/cpancloud/runtime-images (GitHub Actions Public Unlimited).
+# Recommended primary build path: push to https://github.com/cpancloud/runtime-images.
 
 if [ "$#" -lt 3 ]; then
     echo "Usage: $0 <dockerfile_path> <repo_name> <tag> [version_arg] [--push] [--prune]"
