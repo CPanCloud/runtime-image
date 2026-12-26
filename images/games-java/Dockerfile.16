@@ -1,0 +1,29 @@
+FROM azul/zulu-openjdk-debian:16-jre AS jre
+
+FROM ubuntu:22.04
+
+LABEL org.opencontainers.image.source="https://github.com/CPanCloud/runtime-image" \
+      org.opencontainers.image.vendor="CPanCloud" \
+      org.opencontainers.image.description="CPanCloud Game Host Java 16 runtime"
+
+COPY --from=jre /usr/lib/jvm/zulu16-ca-amd64 /opt/java/openjdk
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    JAVA_HOME=/opt/java/openjdk \
+    PATH="/opt/java/openjdk/bin:${PATH}" \
+    USER=container \
+    HOME=/home/container
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    bash ca-certificates curl fontconfig iproute2 libfreetype6 openssl tar tini tzdata \
+    && rm -rf /var/lib/apt/lists/* \
+    && java -version \
+    && (id -u container >/dev/null 2>&1 || useradd -d /home/container -m -u 1000 -s /bin/bash container || useradd -d /home/container -m -s /bin/bash container)
+
+COPY common/entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+
+USER container
+WORKDIR /home/container
+ENTRYPOINT ["/usr/bin/tini", "--"]
+CMD ["/bin/bash", "/entrypoint.sh"]

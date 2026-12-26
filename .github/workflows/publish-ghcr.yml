@@ -136,7 +136,7 @@ jobs:
           - { file: images/games-java/Dockerfile, repo: games-java, tag: '22', version: '22', base_image: 'eclipse-temurin:22-jre-jammy' }
           - { file: images/games-java/Dockerfile, repo: games-java, tag: '21', version: '21', base_image: 'eclipse-temurin:21-jre-jammy' }
           - { file: images/games-java/Dockerfile, repo: games-java, tag: '17', version: '17', base_image: 'eclipse-temurin:17-jre-jammy' }
-          - { file: images/games-java/Dockerfile, repo: games-java, tag: '16', version: '16', base_image: 'azul/zulu-openjdk-debian:16-jre' }
+          - { file: images/games-java/Dockerfile.16, repo: games-java, tag: '16', version: '16', base_image: '' }
           - { file: images/games-java/Dockerfile, repo: games-java, tag: '11', version: '11', base_image: 'eclipse-temurin:11-jre-jammy' }
           - { file: images/games-java/Dockerfile, repo: games-java, tag: '8', version: '8', base_image: 'eclipse-temurin:8-jre-jammy' }
           - { file: images/games-bedrock/bds/Dockerfile, repo: games-bedrock, tag: 'bds', version: '', base_image: '' }
